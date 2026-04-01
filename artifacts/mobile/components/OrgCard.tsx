@@ -37,6 +37,7 @@ export default function OrgCard({ org }: { org: Org }) {
 
   return (
     <View style={[styles.card, { backgroundColor: colors.card }]}>
+      {/* Top section */}
       <View style={styles.header}>
         <View style={[styles.typeBadge, { backgroundColor: typeColor.bg }]}>
           <Text style={[styles.typeText, { color: typeColor.color }]}>{org.type}</Text>
@@ -49,26 +50,35 @@ export default function OrgCard({ org }: { org: Org }) {
         )}
       </View>
 
+      {/* Name — fixed 2-line height so all cards are uniform */}
       <Text style={[styles.name, { color: colors.primaryDark }]} numberOfLines={2}>
         {org.name}
       </Text>
 
-      {org.distanceKm !== undefined && (
-        <View style={styles.row}>
-          <Feather name="map-pin" size={11} color={colors.mutedForeground} />
-          <Text style={[styles.meta, { color: colors.mutedForeground }]}>{org.distanceKm.toFixed(1)} km</Text>
-        </View>
-      )}
+      {/* Meta info */}
+      <View style={styles.metaSection}>
+        {org.distanceKm !== undefined && (
+          <View style={styles.row}>
+            <Feather name="map-pin" size={11} color={colors.mutedForeground} />
+            <Text style={[styles.meta, { color: colors.mutedForeground }]}>
+              {org.distanceKm.toFixed(1)} km
+            </Text>
+          </View>
+        )}
+        {org.operatingHours && (
+          <View style={styles.row}>
+            <Feather name="clock" size={11} color={colors.mutedForeground} />
+            <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>
+              {org.operatingHours}
+            </Text>
+          </View>
+        )}
+      </View>
 
-      {org.operatingHours && (
-        <View style={styles.row}>
-          <Feather name="clock" size={11} color={colors.mutedForeground} />
-          <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={1}>
-            {org.operatingHours}
-          </Text>
-        </View>
-      )}
+      {/* Spacer pushes buttons to bottom */}
+      <View style={styles.spacer} />
 
+      {/* Buttons — always at the bottom */}
       <View style={styles.actions}>
         <TouchableOpacity
           style={[styles.actionBtn, { backgroundColor: colors.primary }]}
@@ -94,6 +104,7 @@ export default function OrgCard({ org }: { org: Org }) {
 const styles = StyleSheet.create({
   card: {
     width: 190,
+    height: 186,
     borderRadius: 14,
     padding: 14,
     marginRight: 12,
@@ -102,6 +113,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.06,
     shadowRadius: 8,
     elevation: 2,
+    flexDirection: "column",
   },
   header: {
     flexDirection: "row",
@@ -136,17 +148,23 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 14,
     fontWeight: "700",
-    marginBottom: 6,
     lineHeight: 18,
+    height: 36,
+    marginBottom: 6,
+  },
+  metaSection: {
+    gap: 4,
   },
   row: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    marginBottom: 4,
   },
   meta: {
     fontSize: 11,
+    flex: 1,
+  },
+  spacer: {
     flex: 1,
   },
   actions: {

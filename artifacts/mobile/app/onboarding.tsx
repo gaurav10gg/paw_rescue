@@ -33,7 +33,7 @@ export default function OnboardingScreen() {
         {/* Logo */}
         <View style={styles.logoContainer}>
           <View style={[styles.logoIcon, { backgroundColor: colors.primary }]}>
-            <Text style={styles.pawEmoji}>🐾</Text>
+            <Feather name="heart" size={32} color="#fff" />
           </View>
           <Text style={[styles.appName, { color: colors.primaryDark }]}>PawRescue</Text>
           <Text style={[styles.tagline, { color: colors.mutedForeground }]}>
@@ -116,9 +116,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 4,
-  },
-  pawEmoji: {
-    fontSize: 36,
   },
   appName: {
     fontSize: 32,

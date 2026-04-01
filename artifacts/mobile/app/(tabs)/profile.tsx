@@ -18,11 +18,11 @@ import StatusBadge from "@/components/StatusBadge";
 import SkeletonLoader from "@/components/SkeletonLoader";
 
 const BADGE_DEFS = [
-  { key: "first_rescuer", icon: "🐾", label: "First Rescuer", desc: "Filed your first report" },
-  { key: "street_guardian", icon: "🛡️", label: "Street Guardian", desc: "10+ reports filed" },
-  { key: "hero", icon: "⭐", label: "Hero", desc: "50+ reports filed" },
-  { key: "community_champion", icon: "🏆", label: "Community Champion", desc: "Marked 10+ animals as rescued" },
-  { key: "early_supporter", icon: "💚", label: "Early Supporter", desc: "Joined in the first month" },
+  { key: "first_rescuer", icon: "award", label: "First Rescuer", desc: "Filed your first report" },
+  { key: "street_guardian", icon: "shield", label: "Street Guardian", desc: "10+ reports filed" },
+  { key: "hero", icon: "star", label: "Hero", desc: "50+ reports filed" },
+  { key: "community_champion", icon: "zap", label: "Community Champion", desc: "Marked 10+ animals as rescued" },
+  { key: "early_supporter", icon: "heart", label: "Early Supporter", desc: "Joined in the first month" },
 ];
 
 function timeAgo(dateStr: string): string {
@@ -71,7 +71,7 @@ export default function ProfileScreen() {
       <View style={[styles.container, { backgroundColor: colors.background }]}>
         <View style={styles.guestContainer}>
           <View style={[styles.guestIcon, { backgroundColor: colors.secondary }]}>
-            <Text style={{ fontSize: 40 }}>🐾</Text>
+            <Feather name="user" size={40} color={colors.primaryDark} />
           </View>
           <Text style={[styles.guestTitle, { color: colors.primaryDark }]}>You're browsing as a guest</Text>
           <Text style={[styles.guestSubtitle, { color: colors.mutedForeground }]}>
@@ -173,7 +173,11 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  <Text style={styles.badgeIcon}>{badge.icon}</Text>
+                  <Feather
+                    name={badge.icon as any}
+                    size={22}
+                    color={earned ? colors.primary : colors.mutedForeground}
+                  />
                   <Text style={[styles.badgeLabel, { color: earned ? colors.primaryDark : colors.mutedForeground }]}>
                     {badge.label}
                   </Text>
@@ -395,10 +399,6 @@ const styles = StyleSheet.create({
     padding: 12,
     alignItems: "center",
     gap: 4,
-  },
-  badgeIcon: {
-    fontSize: 24,
-    marginBottom: 4,
   },
   badgeLabel: {
     fontSize: 11,

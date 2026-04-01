@@ -86,7 +86,7 @@ export default function HomeScreen() {
         {/* Greeting */}
         <View style={styles.greeting}>
           <Text style={[styles.greetingMain, { color: colors.primaryDark }]}>
-            {user ? `Hi, ${user.name.split(" ")[0]} 👋` : "Welcome to PawRescue"}
+            {user ? `Hi, ${user.name.split(" ")[0]}` : "Welcome to PawRescue"}
           </Text>
           <Text style={[styles.greetingSubtitle, { color: colors.mutedForeground }]}>
             Animals near you need your help

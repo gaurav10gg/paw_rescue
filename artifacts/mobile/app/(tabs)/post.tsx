@@ -27,13 +27,13 @@ const URGENCY_LEVELS = [
   { key: "STABLE", label: "Stable", color: "#1D9E75", bg: "#E1F5EE" },
 ];
 
-const ANIMAL_ICONS: Record<string, string> = {
-  Dog: "🐕",
-  Cat: "🐈",
-  Bird: "🐦",
-  Cattle: "🐄",
-  Wildlife: "🦊",
-  Other: "🐾",
+const ANIMAL_FEATHER_ICONS: Record<string, "feather" | "wind" | "sun" | "truck" | "alert-triangle" | "more-horizontal"> = {
+  Dog: "feather",
+  Cat: "wind",
+  Bird: "sun",
+  Cattle: "truck",
+  Wildlife: "alert-triangle",
+  Other: "more-horizontal",
 };
 
 export default function PostScreen() {
@@ -193,7 +193,11 @@ export default function PostScreen() {
                 onPress={() => setAnimalType(type)}
                 activeOpacity={0.8}
               >
-                <Text style={styles.animalBtnIcon}>{ANIMAL_ICONS[type]}</Text>
+                <Feather
+                  name={ANIMAL_FEATHER_ICONS[type]}
+                  size={15}
+                  color={animalType === type ? "#fff" : colors.primaryDark}
+                />
                 <Text
                   style={[
                     styles.animalBtnText,
@@ -387,9 +391,6 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
     borderRadius: 12,
     borderWidth: 1.5,
-  },
-  animalBtnIcon: {
-    fontSize: 16,
   },
   animalBtnText: {
     fontSize: 13,

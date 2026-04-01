@@ -31,13 +31,13 @@ interface Report {
   reporterId?: number | null;
 }
 
-const ANIMAL_ICONS: Record<string, string> = {
-  Dog: "🐕",
-  Cat: "🐈",
-  Bird: "🐦",
-  Cattle: "🐄",
-  Wildlife: "🦊",
-  Other: "🐾",
+const ANIMAL_FEATHER_ICONS: Record<string, "feather" | "wind" | "sun" | "truck" | "alert-triangle" | "more-horizontal"> = {
+  Dog: "feather",
+  Cat: "wind",
+  Bird: "sun",
+  Cattle: "truck",
+  Wildlife: "alert-triangle",
+  Other: "more-horizontal",
 };
 
 function timeAgo(dateStr: string): string {
@@ -59,6 +59,7 @@ export default function ReportCard({ report, onPress }: { report: Report; onPres
   const [imageExpanded, setImageExpanded] = useState(false);
 
   const isOwn = user && report.reporterId === user.id;
+  const animalIcon = ANIMAL_FEATHER_ICONS[report.animalType] ?? "more-horizontal";
 
   function handleMarkRescued() {
     if (!user) {
@@ -96,7 +97,7 @@ export default function ReportCard({ report, onPress }: { report: Report; onPres
     >
       {/* Header */}
       <View style={styles.header}>
-        <View style={styles.avatar}>
+        <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
           <Text style={styles.avatarText}>
             {report.reporter?.name?.charAt(0).toUpperCase() ?? "?"}
           </Text>
@@ -123,7 +124,7 @@ export default function ReportCard({ report, onPress }: { report: Report; onPres
       {/* Tags */}
       <View style={styles.tagsRow}>
         <View style={[styles.animalTag, { backgroundColor: colors.secondary }]}>
-          <Text style={styles.animalIcon}>{ANIMAL_ICONS[report.animalType] ?? "🐾"}</Text>
+          <Feather name={animalIcon} size={11} color={colors.primaryDark} />
           <Text style={[styles.animalType, { color: colors.primaryDark }]}>{report.animalType}</Text>
         </View>
         <UrgencyBadge urgency={report.urgency} />
@@ -143,7 +144,7 @@ export default function ReportCard({ report, onPress }: { report: Report; onPres
         </>
       ) : (
         <View style={[styles.photoPlaceholder, { backgroundColor: colors.muted }]}>
-          <Text style={styles.photoPlaceholderIcon}>{ANIMAL_ICONS[report.animalType] ?? "🐾"}</Text>
+          <Feather name={animalIcon} size={28} color={colors.mutedForeground} />
           <Text style={[styles.photoPlaceholderText, { color: colors.mutedForeground }]}>No photo</Text>
         </View>
       )}
@@ -206,7 +207,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: "#1D9E75",
     alignItems: "center",
     justifyContent: "center",
     marginRight: 10,
@@ -247,10 +247,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 20,
-    gap: 4,
-  },
-  animalIcon: {
-    fontSize: 12,
+    gap: 5,
   },
   animalType: {
     fontSize: 11,
@@ -270,9 +267,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 10,
     gap: 6,
-  },
-  photoPlaceholderIcon: {
-    fontSize: 28,
   },
   photoPlaceholderText: {
     fontSize: 12,
