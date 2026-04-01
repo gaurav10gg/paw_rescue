@@ -1,0 +1,168 @@
+Build a full-stack mobile-first animal rescue app called PawRescue using React Native (Expo) with a Node.js + Express backend and PostgreSQL database (use Supabase for easy setup). This is a community-driven app where citizens can find nearby animal rescue help and report distressed animals on the street.
+
+---
+
+TECH STACK:
+- Frontend: React Native (Expo) with Expo Router for navigation
+- Backend: Node.js + Express (REST API)
+- Database: Supabase (PostgreSQL + PostGIS for geo queries + Auth)
+- Auth: Google OAuth via Supabase Auth
+- Maps: react-native-maps with Google Maps provider
+- Image upload: Supabase Storage
+- Notifications: Expo Push Notifications
+
+---
+
+COLOR PALETTE (use exactly these):
+- Primary green: #1D9E75 (main CTAs, active nav, rescue badges)
+- Primary dark: #085041 (headings, app bar)
+- Background: #F1EFE8 (app background, feed)
+- Card surface: #FFFFFF (post cards, modals)
+- Alert coral: #F0997B (SOS button, critical status)
+- Deep coral: #D85A30 (unresolved, error states)
+- Amber: #FAC775 (in-progress status)
+- Mint tint: #E1F5EEF (rescued badge background)
+- Charcoal text: #2C2C2A
+- Muted text: #888780
+
+Font: System default (San Francisco on iOS, Roboto on Android)
+Design style: Clean, flat, card-based. No gradients. Rounded corners (12–16px radius on cards). Generous whitespace.
+
+---
+
+SCREENS & FEATURES:
+
+1. ONBOARDING / AUTH SCREEN
+- App logo (paw icon + "PawRescue" wordmark in primary green)
+- Tagline: "Help is one tap away"
+- "Continue with Google" button (Google OAuth via Supabase)
+- Skip for now option (guest browsing, limited features)
+
+---
+
+2. HOME SCREEN (Tab 1)
+- Top bar: Location pill (shows current city/area, tappable to change) + notification bell icon
+- Location selector: On tap, show a bottom sheet with a map pin input and "Use my current location" button using device GPS
+- Section: "Nearby Rescue Help" — horizontal scrollable cards of the 5 closest NGOs/vets:
+  - Card shows: org name, type badge (NGO / Vet / Govt), distance in km, operating hours, phone number
+  - One-tap Call button and WhatsApp button on each card
+  - Green dot indicator if currently active
+- Section below: "Recent Rescue Reports Near You" — vertical list of 3–5 recent posts (same as Feed but filtered to within 10km)
+- Floating SOS button (coral #D85A30, paw icon, fixed bottom right): tapping it opens the Report screen directly
+
+---
+
+3. FEED SCREEN (Tab 2) — "Street Reports"
+- Header: "Reports Near You" with a filter icon
+- Filter options (chip row): All / Dogs / Cats / Birds / Cattle / Wildlife
+- Each post card shows:
+  - User avatar + name + "X hours ago"
+  - Location tag (area name, e.g. "Anna Nagar, Chennai")
+  - Photo(s) of the animal (full-width image, tappable to expand)
+  - Short description text
+  - Status badge: "Open" (gray) / "In Progress" (amber) / "Rescued" (mint green with checkmark)
+  - Animal type tag (e.g. "Dog", "Cat")
+  - Action row: thumbs-up (show count), comment icon (show count), Share button
+  - "Mark as Rescued" button — visible to all logged-in users; tapping it prompts "Did you or someone rescue this animal?" with Confirm/Cancel; on confirm, status updates to "Rescued" and badge turns green
+  - If the post is the current user's own post, show an "Edit" option
+- Pull to refresh
+- Infinite scroll pagination
+
+---
+
+4. POST / REPORT SCREEN (accessible from + button in tab bar or SOS button)
+- Title: "Report an Animal in Need"
+- Fields:
+  - Animal type selector: row of icon buttons (Dog, Cat, Bird, Cattle, Wildlife, Other)
+  - Urgency selector: Critical / Moderate / Stable (colored chips)
+  - Photo upload: tap to open camera or gallery (up to 4 photos)
+  - Description text area: "Describe the animal's condition..." (placeholder)
+  - Location: auto-fills with GPS coordinates shown as readable address; user can drag map pin to adjust
+  - Optional: "I am a volunteer helping right now" toggle
+- Submit button (primary green, full width): "Post Report"
+- On submit: show success state with report ID, option to share report link via WhatsApp
+
+---
+
+5. PROFILE SCREEN (Tab 4)
+- Top section: circular avatar (from Google account), user name, edit profile button
+- Stats row (3 metric cards):
+  - Reports Filed
+  - Animals Rescued (posts they marked as rescued)
+  - Volunteer Points
+- Badges section: "Your Badges" — horizontal scrollable badge grid:
+  - First Rescuer (filed first report)
+  - Street Guardian (10+ reports)
+  - Hero (50+ reports)
+  - Community Champion (marked 10+ animals as rescued)
+  - Early Supporter (joined in first month)
+  - Each badge: circular icon with label below, grayed out if not earned yet, color + glow effect if earned
+- My Reports section: vertical list of own posts with status badges
+- Settings section: Notifications toggle, Language (English/Tamil/Hindi), Sign Out button
+
+---
+
+DATABASE SCHEMA (implement in Supabase):
+
+Table: organizations
+- id, name, type (NGO|VET|GOVT), lat, lng, service_radius_km
+- contact_phone, contact_whatsapp, website, operating_hours
+- animal_types (text array), is_verified, is_active
+- avg_response_minutes, rating, created_at
+
+Table: rescue_reports
+- id, reporter_id (fk users), lat, lng, address_text
+- animal_type, description, urgency (CRITICAL|MODERATE|STABLE)
+- photo_urls (text array), status (OPEN|IN_PROGRESS|RESCUED)
+- rescued_by_user_id (fk users, nullable), rescued_at
+- created_at, updated_at
+
+Table: users (extends Supabase auth.users)
+- id, name, avatar_url, city
+- reports_filed (int), rescues_marked (int), volunteer_points (int)
+- badges (text array), created_at
+
+Table: report_interactions
+- id, report_id, user_id, type (LIKE|COMMENT|RESCUE_MARK)
+- content (for comments), created_at
+
+---
+
+SEEDED DATA:
+Pre-populate 10 organizations in Chennai with real-sounding names, coordinates around Chennai (13.08°N, 80.27°E), phone numbers, types, and operating hours so the home screen works immediately on first launch.
+
+---
+
+NAVIGATION:
+Bottom tab bar with 4 tabs:
+- Tab 1: Home (house icon)
+- Tab 2: Feed (image/grid icon)
+- Tab 3: Post (+ icon, coral colored, slightly raised)
+- Tab 4: Profile (person icon)
+
+Active tab color: #1D9E75
+Inactive: #888780
+Tab bar background: white with top border
+
+---
+
+API ENDPOINTS TO BUILD (Express):
+- GET /orgs/nearby?lat=&lng=&radius=10 — returns orgs sorted by distance using PostGIS or Haversine formula
+- GET /reports?lat=&lng=&radius=10&animal_type=&page= — paginated feed
+- POST /reports — create new report (authenticated)
+- PATCH /reports/:id/rescue — mark as rescued (authenticated)
+- GET /users/:id/profile — profile + stats + badges
+- Badge logic: calculate and award badges server-side on every report/rescue action
+
+---
+
+GENERAL REQUIREMENTS:
+- All screens must handle loading states (skeleton loaders, not spinners)
+- Empty states must have an illustration and helpful message (e.g. "No reports near you yet — be the first to help!")
+- Error states must show a retry button
+- The app must work offline for browsing cached feed data
+- All list items must be accessible with proper labels
+- Use react-native-safe-area-context for proper insets on all screens
+- Use dayjs for date formatting ("2 hours ago" style)
+- Images must lazy load with a blurred placeholder
+- Keep the overall feel warm and trustworthy — this is a community app, not a corporate tool

@@ -1,6 +1,8 @@
-# Workspace
+# PawRescue Workspace
 
 ## Overview
+
+Full-stack mobile-first animal rescue app called **PawRescue**. Community-driven platform where citizens can find nearby rescue help and report distressed animals.
 
 pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
 
@@ -10,87 +12,101 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Node.js version**: 24
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
+- **Mobile**: React Native (Expo) with Expo Router
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Color Palette
+
+- Primary green: `#1D9E75` (CTAs, active nav, rescue badges)
+- Primary dark: `#085041` (headings, app bar)
+- Background: `#F1EFE8` (app background, feed)
+- Card surface: `#FFFFFF`
+- Alert coral: `#F0997B` (SOS button)
+- Deep coral: `#D85A30` (critical status, unresolved)
+- Amber: `#FAC775` (in-progress status)
+- Mint tint: `#E1F5EE` (rescued badge background)
+- Charcoal text: `#2C2C2A`
+- Muted text: `#888780`
+
 ## Structure
 
 ```text
 artifacts-monorepo/
-├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+├── artifacts/
+│   ├── api-server/         # Express API server
+│   └── mobile/             # Expo React Native app (PawRescue)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
 │   └── db/                 # Drizzle ORM schema + DB connection
-├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
-├── tsconfig.json           # Root TS project references
-└── package.json            # Root package with hoisted devDeps
+├── scripts/                # Utility scripts
+├── pnpm-workspace.yaml
+├── tsconfig.base.json
+├── tsconfig.json
+└── package.json
 ```
 
-## TypeScript & Composite Projects
+## Mobile App Screens
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+1. **Onboarding** (`app/onboarding.tsx`) — Google OAuth sign in or guest browsing
+2. **Home** (`app/(tabs)/index.tsx`) — Nearby orgs carousel, recent reports, SOS FAB
+3. **Feed** (`app/(tabs)/feed.tsx`) — Street reports with animal type filters, mark rescued
+4. **Post/Report** (`app/(tabs)/post.tsx`) — File a rescue report with photo upload
+5. **Profile** (`app/(tabs)/profile.tsx`) — Stats, badges, own reports, sign out
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+## Database Schema
 
-## Root Scripts
+Tables in PostgreSQL:
+- `organizations` — Animal rescue NGOs, vets, govt orgs. Seeded with 10 Chennai orgs.
+- `users` — App users with stats and badges
+- `rescue_reports` — Street animal reports with location, status, urgency
+- `report_interactions` — Likes, comments, rescue marks
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+## API Endpoints
 
-## Packages
+- `GET /api/orgs/nearby?lat=&lng=&radius=` — Nearby organizations sorted by Haversine distance
+- `GET /api/reports?lat=&lng=&radius=&animal_type=&page=` — Paginated feed
+- `POST /api/reports` — Create rescue report
+- `PATCH /api/reports/:id/rescue` — Mark as rescued
+- `POST /api/reports/:id/like` — Toggle like
+- `POST /api/reports/:id/comment` — Add comment
+- `GET /api/users/:id/profile` — User profile + reports
+- `POST /api/users` — Create/get user
+- `PATCH /api/users/:id` — Update user
 
-### `artifacts/api-server` (`@workspace/api-server`)
+## Badge System
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
+Server-side badge calculation on every report/rescue:
+- `first_rescuer` — 1+ reports filed
+- `street_guardian` — 10+ reports filed
+- `hero` — 50+ reports filed
+- `community_champion` — 10+ animals marked rescued
+- `early_supporter` — Joined before May 2026
 
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
+## Seeded Data
 
-### `lib/db` (`@workspace/db`)
+10 animal rescue organizations in Chennai seeded automatically with real-sounding names, coordinates around Chennai (13.08°N, 80.27°E), phone numbers, types, and operating hours.
 
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
+4 test users and 7 rescue reports pre-seeded.
 
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
+## Key Files
 
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
+- `artifacts/mobile/constants/colors.ts` — Design tokens
+- `artifacts/mobile/context/AuthContext.tsx` — Auth state + user management
+- `artifacts/mobile/context/LocationContext.tsx` — GPS + manual location
+- `artifacts/mobile/hooks/useApi.ts` — All API hooks
+- `artifacts/mobile/components/ReportCard.tsx` — Main feed card component
+- `artifacts/mobile/components/OrgCard.tsx` — Organization card
+- `artifacts/api-server/src/routes/` — Express routes
 
-### `lib/api-spec` (`@workspace/api-spec`)
+## Development
 
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
-
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-
-### `lib/api-zod` (`@workspace/api-zod`)
-
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+- `pnpm --filter @workspace/api-server run dev` — Run API server
+- `pnpm --filter @workspace/mobile run dev` — Run Expo dev server
+- `pnpm --filter @workspace/db run push` — Push schema to DB
+- `pnpm --filter @workspace/api-spec run codegen` — Regenerate API types

@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "YQM6cTve65NATfzFVqfkN"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "iqseTRmIXrJV-HzmxY9KX"
+uri = "file://artifacts/mobile/assets/images/placeholder_dog.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "1rGlVjx7dLfPli1nnBjT8"
+uri = "file://artifacts/mobile/assets/images/placeholder_cat.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "xB3rc0A-agvRIShjEG4-Z"
+uri = "file://artifacts/mobile/assets/images/placeholder_bird.png"
+type = "image"
+title = "generated_image"
